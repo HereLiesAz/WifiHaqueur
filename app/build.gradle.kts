@@ -1,7 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
+
+// Local builds use the recorded version; CI supplies the allocated build identity.
+val appVersion = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+val recordedVersionName = listOf("versionMajor", "versionMinor", "versionPatch", "versionBuild")
+    .joinToString(".") { key -> requireNotNull(appVersion.getProperty(key)) { "Missing $key in version.properties" } }
+val resolvedVersionName = providers.gradleProperty("versionName").orElse(recordedVersionName).get()
+val resolvedVersionCode = providers.gradleProperty("versionCodeOverride")
+    .orElse(providers.gradleProperty("versionCode"))
+    .orElse(requireNotNull(appVersion.getProperty("versionCode")))
+    .get().toInt()
 
 android {
     namespace = "com.hereliesaz.wifihaqueur"
@@ -11,8 +25,8 @@ android {
         applicationId = "com.hereliesaz.wifihaqueur"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.5"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
