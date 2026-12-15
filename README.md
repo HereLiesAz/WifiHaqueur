@@ -35,3 +35,7 @@ This project is a fork and an unimaginative reimagination of the original [WiFiH
 ## Updates
 
 Release builds check stable GitHub releases with AzNavRail 12.5. Debug builds skip checks; only public release metadata is requested.
+
+## Release versioning
+
+`version.properties` is the local version baseline. The shared [version contract](https://github.com/HereLiesAz/workflows/blob/main/docs/RELEASE_VERSIONING.md) allocates the four-part version for default-branch release builds. Patch and lifetime build advance together; patch resets when the major or minor line advances. The Android version code advances independently on publication. Gradle reads the recorded values locally and accepts the allocated version name and code from CI. Release packaging verifies both against APK output metadata before publication. Debug releases remain prereleases and use immutable exact-build tags and patch-grouped releases.
